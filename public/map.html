@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Route Map</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  
+  <style>
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+  // Initialize map centered at Bengaluru
+  const map = L.map('map').setView([12.9716, 77.5946], 6);
+
+  // Add OpenStreetMap tile layer
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+  }).addTo(map);
+
+  const apiKey = "eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6Ijg4OTZkNzIxNjFiMzQwMzhhYzA5NjhjYWE3NWVkM2Y2IiwiaCI6Im11cm11cjY0In0="; // Replace with your API key
+
+  const coordinates = [
+    [77.5946, 12.9716],  // Bengaluru (lng, lat)
+    [78.4867, 17.3850],  // Hyderabad (lng, lat)
+  ];
+
+  // Request optimized route from OpenRouteService
+  fetch("https://api.openrouteservice.org/v2/directions/driving-car", {
+    method: "POST",
+    headers: {
+      "Authorization": apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ coordinates })
+  })
+  .then(res => res.json())
+  .then(data => {
+    const geometry = data.features[0].geometry;
+    const routeCoords = geometry.coordinates.map(coord => [coord[1], coord[0]]); // lat, lng format
+
+    // Draw the route line
+    L.polyline(routeCoords, { color: 'blue', weight: 4 }).addTo(map);
+
+    // Fit map to route
+    map.fitBounds(L.polyline(routeCoords).getBounds());
+  })
+  .catch(error => console.error("Route error:", error));
+</script>
+
+</body>
+</html>
